@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Zonas de Entrenamiento</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 18px; color:#111; }
+    h1 { margin-bottom: 6px; }
+    .card { background:#fff; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.08); padding:18px; max-width:900px; }
+    label { display:block; margin-top:10px; font-weight:600; }
+    input[type="number"] { padding:10px; width:150px; border-radius:8px; border:1px solid #dcdcdc; margin-top:6px; }
+    button { margin-top:12px; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; background:#2563eb; color:white; font-weight:600; }
+    .result { margin-top:16px; display:flex; gap:18px; flex-wrap:wrap; }
+    .small { background:#f7f9ff; padding:10px 12px; border-radius:8px; min-width:180px; }
+    table { width:100%; border-collapse: collapse; margin-top:14px; }
+    th, td { text-align:center; padding:10px 6px; border-bottom:1px solid #eee; }
+    th { background:#fafafa; font-weight:700; }
+    .stage-aer { background:#f0fff4; }
+    .stage-comb { background:#fffaf0; }
+    .stage-ana { background:#fff5f5; }
+    .note { margin-top:10px; color:#555; font-size:0.9rem; }
+    .btn-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+    .copy { background:#10b981; }
+    @media (max-width:640px){ .result{flex-direction:column} input[type="number"]{width:100%} }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Calculadora de Zonas de Entrenamiento, TEORÍA DEL ENTRENAMIENTO DEPORTIVO PROFILÁCTICO</h1>
+    <h1>Hecho por Roberto Vera Arencibia, Michel Manuel Valdés Vera, María Eugenia Ledesma de Vera y Pablo Alejandro Vera Ledesma</h1>
+    <h1>La venta y distribución ilegal y sin consentimiento de este documento está penalizada por la ley</h1>
+    <h1>corazonydeporte@gmail.com</h1>
+
+    <div>Inserta tu <strong>edad</strong> y <strong>pulso basal (PB)</strong> y obtén la FCMSR, el RTR y la tabla de 10 zonas (mín/med/max) en pulsaciones por minuto.</div>
+
+    <label for="age">Edad (años)</label>
+    <input id="age" type="number" min="10" max="120" value="30">
+
+    <label for="pb">Pulso basal (PB) - pulsaciones/minuto</label>
+    <input id="pb" type="number" min="30" max="140" value="70">
+
+    <div class="btn-row">
+      <button id="calc">Calcular</button>
+      <button id="copy" class="copy">Copiar tabla al portapapeles</button>
+      <button id="csv">Exportar CSV</button>
+    </div>
+
+    <div id="out" class="result" aria-live="polite" style="display:none;">
+      <div class="small"><strong>FCMSR</strong><div id="fcmsr" style="font-size:1.2rem; margin-top:6px;"></div></div>
+      <div class="small"><strong>RTR</strong><div id="rtr" style="font-size:1.2rem; margin-top:6px;"></div></div>
+      <div class="small"><strong>Fórmula usada</strong>
+        <div style="font-size:0.95rem; margin-top:6px;">
+          PM = PB + (RTR × (E/100))
+        </div>
+      </div>
+    </div>
+
+    <div id="table-wrap" style="margin-top:10px; display:none;">
+      <table id="zones-table" role="table" aria-label="Tabla de zonas">
+        <thead>
+          <tr>
+            <th>Zona</th>
+            <th>% Mín</th>
+            <th>% Medio</th>
+            <th>% Máx</th>
+            <th>PM Mín (ppm)</th>
+            <th>PM Medio (ppm)</th>
+            <th>PM Máx (ppm)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="note">
+        Nota: Los porcentajes corresponden exactamente a tu hoja de Excel (48–50–52% hasta 93–95–97%).  
+        FCMSR = 220 − edad; RTR = FCMSR − PB; PM = PB + (RTR × %).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Definición exacta de zonas según el XLSX
+    const zones = [
+      {num:1, perc:[48,50,52]},
+      {num:2, perc:[53,55,57]},
+      {num:3, perc:[58,60,62]},
+      {num:4, perc:[63,65,67]},
+      {num:5, perc:[68,70,72]},
+      {num:6, perc:[73,75,77]},
+      {num:7, perc:[78,80,82]},
+      {num:8, perc:[83,85,87]},
+      {num:9, perc:[88,90,92]},
+      {num:10, perc:[93,95,97]}
+    ];
+
+    function calcAll() {
+      const age = Number(document.getElementById('age').value);
+      const pb = Number(document.getElementById('pb').value);
+
+      if (!Number.isFinite(age) || age < 10 || age > 90) { alert('Ingresa una edad válida (10-90).'); return; }
+      if (!Number.isFinite(pb) || pb < 30 || pb > 140) { alert('Ingresa un pulso basal válido (30-140).'); return; }
+
+      const fcmsr = 220 - age;
+      const rtr = fcmsr - pb;
+
+      document.getElementById('fcmsr').textContent = fcmsr + ' ppm';
+      document.getElementById('rtr').textContent = rtr + ' ppm';
+      document.getElementById('out').style.display = 'flex';
+
+      // construir tabla
+      const tbody = document.querySelector('#zones-table tbody');
+      tbody.innerHTML = '';
+      for (let z of zones){
+        const [pMin,pMid,pMax] = z.perc;
+        const pmMin = Math.round(pb + rtr * (pMin/100));
+        const pmMid = Math.round(pb + rtr * (pMid/100));
+        const pmMax = Math.round(pb + rtr * (pMax/100));
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${z.num}</td>
+          <td>${pMin}%</td>
+          <td>${pMid}%</td>
+          <td>${pMax}%</td>
+          <td>${pmMin}</td>
+          <td>${pmMid}</td>
+          <td>${pmMax}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('table-wrap').style.display = 'block';
+    }
+
+    document.getElementById('calc').addEventListener('click', calcAll);
+
+    // Copiar tabla al portapapeles (CSV-like)
+    document.getElementById('copy').addEventListener('click', async () => {
+      const tbody = document.querySelectorAll('#zones-table tbody tr');
+      if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
+      let text = 'Zona\t%Min\t%Med\t%Max\tPMMin\tPMMed\tPMMax\n';
+      tbody.forEach(row=>{
+        const cells = row.querySelectorAll('td');
+        const cols = Array.from(cells).map(c=>c.textContent);
+        text += cols.join('\t') + '\n';
+      });
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Tabla copiada al portapapeles (formato tabulado).');
+      } catch (e) {
+        alert('No se pudo copiar automáticamente. Aquí está la tabla:\n\n' + text.slice(0,1000));
+      }
+    });
+
+    // Exportar CSV descargable
+    document.getElementById('csv').addEventListener('click', () => {
+      const tbody = document.querySelectorAll('#zones-table tbody tr');
+      if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
+      let csv = 'Zona,%Min,%Med,%Max,PMMin,PMMed,PMMax\n';
+      tbody.forEach(row=>{
+        const cells = row.querySelectorAll('td');
+        const cols = Array.from(cells).map(c=>c.textContent.replace(/,/g,''));
+        csv += cols.join(',') + '\n';
+      });
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zonas_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // calcular al cargar con los valores por defecto
+    calcAll();
+  </script>
+</body>
+</html>
