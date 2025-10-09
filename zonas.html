@@ -22,6 +22,9 @@
     .note { margin-top:10px; color:#555; font-size:0.9rem; }
     .btn-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
     .copy { background:#10b981; }
+    .gender-selector { display: flex; gap: 10px; margin-top: 10px; }
+    .gender-btn { background: #e5e7eb; color: #374151; }
+    .gender-btn.active { background: #2563eb; color: white; }
     @media (max-width:640px){ .result{flex-direction:column} input[type="number"]{width:100%} }
   </style>
 </head>
@@ -39,6 +42,12 @@
 
     <label for="pb">Pulso basal (PB) - pulsaciones/minuto</label>
     <input id="pb" type="number" min="30" max="140" value="70">
+
+    <label>Género</label>
+    <div class="gender-selector">
+      <button id="male-btn" class="gender-btn active">Hombre (FCMSR = 220 - edad)</button>
+      <button id="female-btn" class="gender-btn">Mujer (FCMSR = 226 - edad)</button>
+    </div>
 
     <div class="btn-row">
       <button id="calc">Calcular</button>
@@ -72,8 +81,8 @@
         <tbody></tbody>
       </table>
       <div class="note">
-        Nota: Los porcentajes corresponden exactamente a tu hoja de Excel (48–50–52% hasta 93–95–97%).  
-        FCMSR = 220 − edad; RTR = FCMSR − PB; PM = PB + (RTR × %).
+        (48–50–52% hasta 93–95–97%).  
+        FCMSR = 220 − edad (hombre) / 226 − edad (mujer); RTR = FCMSR − PB; PM = PB + (RTR × %).
       </div>
     </div>
   </div>
@@ -93,6 +102,22 @@
       {num:10, perc:[93,95,97]}
     ];
 
+    // Variable para almacenar el género seleccionado
+    let selectedGender = 'male';
+
+    // Configurar botones de género
+    document.getElementById('male-btn').addEventListener('click', () => {
+      selectedGender = 'male';
+      document.getElementById('male-btn').classList.add('active');
+      document.getElementById('female-btn').classList.remove('active');
+    });
+
+    document.getElementById('female-btn').addEventListener('click', () => {
+      selectedGender = 'female';
+      document.getElementById('female-btn').classList.add('active');
+      document.getElementById('male-btn').classList.remove('active');
+    });
+
     function calcAll() {
       const age = Number(document.getElementById('age').value);
       const pb = Number(document.getElementById('pb').value);
@@ -100,7 +125,8 @@
       if (!Number.isFinite(age) || age < 10 || age > 90) { alert('Ingresa una edad válida (10-90).'); return; }
       if (!Number.isFinite(pb) || pb < 30 || pb > 140) { alert('Ingresa un pulso basal válido (30-140).'); return; }
 
-      const fcmsr = 220 - age;
+      // Calcular FCMSR según género
+      const fcmsr = selectedGender === 'male' ? 220 - age : 226 - age;
       const rtr = fcmsr - pb;
 
       document.getElementById('fcmsr').textContent = fcmsr + ' ppm';
