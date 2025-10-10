@@ -1,206 +1,537 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calculadora de Zonas de Entrenamiento</title>
-  <style>
-    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 18px; color:#111; }
-    h1 { margin-bottom: 6px; }
-    .card { background:#fff; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.08); padding:18px; max-width:900px; }
-    label { display:block; margin-top:10px; font-weight:600; }
-    input[type="number"] { padding:10px; width:150px; border-radius:8px; border:1px solid #dcdcdc; margin-top:6px; }
-    button { margin-top:12px; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; background:#2563eb; color:white; font-weight:600; }
-    .result { margin-top:16px; display:flex; gap:18px; flex-wrap:wrap; }
-    .small { background:#f7f9ff; padding:10px 12px; border-radius:8px; min-width:180px; }
-    table { width:100%; border-collapse: collapse; margin-top:14px; }
-    th, td { text-align:center; padding:10px 6px; border-bottom:1px solid #eee; }
-    th { background:#fafafa; font-weight:700; }
-    .stage-aer { background:#f0fff4; }
-    .stage-comb { background:#fffaf0; }
-    .stage-ana { background:#fff5f5; }
-    .note { margin-top:10px; color:#555; font-size:0.9rem; }
-    .btn-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
-    .copy { background:#10b981; }
-    .gender-selector { display: flex; gap: 10px; margin-top: 10px; }
-    .gender-btn { background: #e5e7eb; color: #374151; }
-    .gender-btn.active { background: #2563eb; color: white; }
-    @media (max-width:640px){ .result{flex-direction:column} input[type="number"]{width:100%} }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Zonas de Entrenamiento</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --success-dark: #0d9c6e;
+            --light-bg: #f7f9ff;
+            --card-bg: #ffffff;
+            --text: #111;
+            --text-light: #555;
+            --border: #dcdcdc;
+            --shadow: rgba(0,0,0,0.08);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px var(--shadow);
+            padding: 28px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+        
+        .authors {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        
+        .warning {
+            background-color: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 14px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .contact {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .description {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        
+        input[type="number"] {
+            padding: 12px;
+            width: 100%;
+            max-width: 200px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        button {
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        button.primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        button.primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        button.success {
+            background: var(--success);
+            color: white;
+        }
+        
+        button.success:hover {
+            background: var(--success-dark);
+        }
+        
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .gender-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .gender-btn {
+            background: #e5e7eb;
+            color: #374151;
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        .gender-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .result {
+            margin-top: 24px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .result-card {
+            background: var(--light-bg);
+            padding: 18px;
+            border-radius: 10px;
+            min-width: 180px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 8px;
+            color: var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            text-align: center;
+            padding: 14px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .note {
+            margin-top: 16px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .result {
+                flex-direction: column;
+            }
+            
+            .gender-btn {
+                min-width: 100%;
+            }
+            
+            .btn-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            th, td {
+                padding: 10px 5px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Calculadora de Zonas de Entrenamiento, TEORÍA DEL ENTRENAMIENTO DEPORTIVO PROFILÁCTICO</h1>
-    <h1>Hecho por Roberto Vera Arencibia, Michel Manuel Valdés Vera, María Eugenia Ledesma de Vera y Pablo Alejandro Vera Ledesma</h1>
-    <h1>La venta y distribución ilegal y sin consentimiento de este documento está penalizada por la ley</h1>
-    <h1>corazonydeporte@gmail.com</h1>
+    <div class="container">
+        <div class="card">
+            <h1>Calculadora de Zonas de Entrenamiento</h1>
+            <div class="authors">TEORÍA DEL ENTRENAMIENTO DEPORTIVO PROFILÁCTICO<br>
+                Hecho por Roberto Vera Arencibia, Michel Manuel Valdés Vera, María Eugenia Ledesma de Vera y Pablo Alejandro Vera Ledesma</div>
+            
+            <div class="warning">
+                <strong>Nota legal:</strong> La venta y distribución ilegal y sin consentimiento de este documento está penalizada por la ley.
+            </div>
 
-    <div>Inserta tu <strong>edad</strong> y <strong>pulso basal (PB)</strong> y obtén la FCMSR, el RTR y la tabla de 10 zonas (mín/med/max) en pulsaciones por minuto.</div>
+            <div class="description">
+                Inserta tu <strong>edad</strong> y <strong>pulso basal (PB)</strong> y obtén la FCMSR, el RTR y la tabla de 10 zonas (mín/med/max) en pulsaciones por minuto.
+            </div>
 
-    <label for="age">Edad (años)</label>
-    <input id="age" type="number" min="10" max="120" value="30">
+            <div class="input-group">
+                <label for="age">Edad (años)</label>
+                <input id="age" type="number" min="10" max="120" value="30">
+            </div>
 
-    <label for="pb">Pulso basal (PB) - pulsaciones/minuto</label>
-    <input id="pb" type="number" min="30" max="140" value="70">
+            <div class="input-group">
+                <label for="pb">Pulso basal (PB) - pulsaciones/minuto</label>
+                <input id="pb" type="number" min="30" max="140" value="70">
+            </div>
 
-    <label>Género</label>
-    <div class="gender-selector">
-      <button id="male-btn" class="gender-btn active">Hombre (FCMSR = 220 - edad)</button>
-      <button id="female-btn" class="gender-btn">Mujer (FCMSR = 226 - edad)</button>
-    </div>
+            <label>Género</label>
+            <div class="gender-selector">
+                <button id="male-btn" class="gender-btn active">Hombre (FCMSR = 220 - edad)</button>
+                <button id="male-athlete-btn" class="gender-btn">Hombre Atleta (FCMSR = 210 - edad)</button>
+                <button id="female-btn" class="gender-btn">Mujer (FCMSR = 226 - edad)</button>
+                <button id="female-athlete-btn" class="gender-btn">Mujer Atleta (FCMSR = 216 - edad)</button>
+            </div>
 
-    <div class="btn-row">
-      <button id="calc">Calcular</button>
-      <button id="copy" class="copy">Copiar tabla al portapapeles</button>
-      <button id="csv">Exportar CSV</button>
-    </div>
+            <div class="btn-row">
+                <button id="calc" class="primary">Calcular</button>
+                <button id="copy" class="success">Copiar tabla al portapapeles</button>
+                <button id="csv" class="success">Exportar CSV</button>
+            </div>
 
-    <div id="out" class="result" aria-live="polite" style="display:none;">
-      <div class="small"><strong>FCMSR</strong><div id="fcmsr" style="font-size:1.2rem; margin-top:6px;"></div></div>
-      <div class="small"><strong>RTR</strong><div id="rtr" style="font-size:1.2rem; margin-top:6px;"></div></div>
-      <div class="small"><strong>Fórmula usada</strong>
-        <div style="font-size:0.95rem; margin-top:6px;">
-          PM = PB + (RTR × (E/100))
+            <div id="out" class="result" aria-live="polite" style="display:none;">
+                <div class="result-card">
+                    <strong>FCMSR</strong>
+                    <div id="fcmsr" class="result-value"></div>
+                </div>
+                <div class="result-card">
+                    <strong>RTR</strong>
+                    <div id="rtr" class="result-value"></div>
+                </div>
+                <div class="result-card">
+                    <strong>Fórmula usada</strong>
+                    <div style="margin-top:8px;">
+                        <span class="formula">PM = PB + (RTR × (E/100))</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="table-wrap" style="margin-top:24px; display:none;">
+                <table id="zones-table" role="table" aria-label="Tabla de zonas">
+                    <thead>
+                        <tr>
+                            <th>Zona</th>
+                            <th>% Mín</th>
+                            <th>% Medio</th>
+                            <th>% Máx</th>
+                            <th>PM Mín (ppm)</th>
+                            <th>PM Medio (ppm)</th>
+                            <th>PM Máx (ppm)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="note">
+                    (48–50–52% hasta 93–95–97%).<br>
+                    FCMSR = 220 − edad (hombre) / 226 − edad (mujer) / 210 − edad (hombre atleta) / 216 − edad (mujer atleta);<br>
+                    RTR = FCMSR − PB; PM = PB + (RTR × %).
+                </div>
+            </div>
+            
+            <div class="contact">
+                <strong>corazonydeporte@gmail.com</strong>
+            </div>
         </div>
-      </div>
+        
+        <div class="footer">
+            Calculadora de Zonas de Entrenamiento - Teoría del Entrenamiento Deportivo Prophylactic
+        </div>
     </div>
 
-    <div id="table-wrap" style="margin-top:10px; display:none;">
-      <table id="zones-table" role="table" aria-label="Tabla de zonas">
-        <thead>
-          <tr>
-            <th>Zona</th>
-            <th>% Mín</th>
-            <th>% Medio</th>
-            <th>% Máx</th>
-            <th>PM Mín (ppm)</th>
-            <th>PM Medio (ppm)</th>
-            <th>PM Máx (ppm)</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <div class="note">
-        (48–50–52% hasta 93–95–97%).  
-        FCMSR = 220 − edad (hombre) / 226 − edad (mujer); RTR = FCMSR − PB; PM = PB + (RTR × %).
-      </div>
-    </div>
-  </div>
+    <script>
+        // Definición exacta de zonas según el XLSX
+        const zones = [
+            {num:1, perc:[48,50,52]},
+            {num:2, perc:[53,55,57]},
+            {num:3, perc:[58,60,62]},
+            {num:4, perc:[63,65,67]},
+            {num:5, perc:[68,70,72]},
+            {num:6, perc:[73,75,77]},
+            {num:7, perc:[78,80,82]},
+            {num:8, perc:[83,85,87]},
+            {num:9, perc:[88,90,92]},
+            {num:10, perc:[93,95,97]}
+        ];
 
-  <script>
-    // Definición exacta de zonas según el XLSX
-    const zones = [
-      {num:1, perc:[48,50,52]},
-      {num:2, perc:[53,55,57]},
-      {num:3, perc:[58,60,62]},
-      {num:4, perc:[63,65,67]},
-      {num:5, perc:[68,70,72]},
-      {num:6, perc:[73,75,77]},
-      {num:7, perc:[78,80,82]},
-      {num:8, perc:[83,85,87]},
-      {num:9, perc:[88,90,92]},
-      {num:10, perc:[93,95,97]}
-    ];
+        // Variable para almacenar el género seleccionado
+        let selectedGender = 'male';
 
-    // Variable para almacenar el género seleccionado
-    let selectedGender = 'male';
+        // Configurar botones de género
+        document.getElementById('male-btn').addEventListener('click', () => {
+            selectedGender = 'male';
+            updateGenderButtons();
+        });
 
-    // Configurar botones de género
-    document.getElementById('male-btn').addEventListener('click', () => {
-      selectedGender = 'male';
-      document.getElementById('male-btn').classList.add('active');
-      document.getElementById('female-btn').classList.remove('active');
-    });
+        document.getElementById('male-athlete-btn').addEventListener('click', () => {
+            selectedGender = 'male-athlete';
+            updateGenderButtons();
+        });
 
-    document.getElementById('female-btn').addEventListener('click', () => {
-      selectedGender = 'female';
-      document.getElementById('female-btn').classList.add('active');
-      document.getElementById('male-btn').classList.remove('active');
-    });
+        document.getElementById('female-btn').addEventListener('click', () => {
+            selectedGender = 'female';
+            updateGenderButtons();
+        });
 
-    function calcAll() {
-      const age = Number(document.getElementById('age').value);
-      const pb = Number(document.getElementById('pb').value);
+        document.getElementById('female-athlete-btn').addEventListener('click', () => {
+            selectedGender = 'female-athlete';
+            updateGenderButtons();
+        });
 
-      if (!Number.isFinite(age) || age < 10 || age > 90) { alert('Ingresa una edad válida (10-90).'); return; }
-      if (!Number.isFinite(pb) || pb < 30 || pb > 140) { alert('Ingresa un pulso basal válido (30-140).'); return; }
+        function updateGenderButtons() {
+            // Remover clase active de todos los botones
+            document.querySelectorAll('.gender-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Agregar clase active al botón seleccionado
+            if (selectedGender === 'male') {
+                document.getElementById('male-btn').classList.add('active');
+            } else if (selectedGender === 'male-athlete') {
+                document.getElementById('male-athlete-btn').classList.add('active');
+            } else if (selectedGender === 'female') {
+                document.getElementById('female-btn').classList.add('active');
+            } else {
+                document.getElementById('female-athlete-btn').classList.add('active');
+            }
+        }
 
-      // Calcular FCMSR según género
-      const fcmsr = selectedGender === 'male' ? 220 - age : 226 - age;
-      const rtr = fcmsr - pb;
+        function calcAll() {
+            const age = Number(document.getElementById('age').value);
+            const pb = Number(document.getElementById('pb').value);
 
-      document.getElementById('fcmsr').textContent = fcmsr + ' ppm';
-      document.getElementById('rtr').textContent = rtr + ' ppm';
-      document.getElementById('out').style.display = 'flex';
+            if (!Number.isFinite(age) || age < 10 || age > 90) { 
+                alert('Ingresa una edad válida (10-90).'); 
+                return; 
+            }
+            if (!Number.isFinite(pb) || pb < 30 || pb > 140) { 
+                alert('Ingresa un pulso basal válido (30-140).'); 
+                return; 
+            }
 
-      // construir tabla
-      const tbody = document.querySelector('#zones-table tbody');
-      tbody.innerHTML = '';
-      for (let z of zones){
-        const [pMin,pMid,pMax] = z.perc;
-        const pmMin = Math.round(pb + rtr * (pMin/100));
-        const pmMid = Math.round(pb + rtr * (pMid/100));
-        const pmMax = Math.round(pb + rtr * (pMax/100));
+            // Calcular FCMSR según género
+            let fcmsr;
+            let formulaText = "";
+            
+            if (selectedGender === 'male') {
+                fcmsr = 220 - age;
+                formulaText = "220 - edad";
+            } else if (selectedGender === 'male-athlete') {
+                fcmsr = 210 - age;
+                formulaText = "210 - edad";
+            } else if (selectedGender === 'female') {
+                fcmsr = 226 - age;
+                formulaText = "226 - edad";
+            } else {
+                fcmsr = 216 - age;
+                formulaText = "216 - edad";
+            }
+            
+            const rtr = fcmsr - pb;
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${z.num}</td>
-          <td>${pMin}%</td>
-          <td>${pMid}%</td>
-          <td>${pMax}%</td>
-          <td>${pmMin}</td>
-          <td>${pmMid}</td>
-          <td>${pmMax}</td>
-        `;
-        tbody.appendChild(tr);
-      }
+            document.getElementById('fcmsr').textContent = fcmsr + ' ppm';
+            document.getElementById('rtr').textContent = rtr + ' ppm';
+            document.getElementById('out').style.display = 'flex';
 
-      document.getElementById('table-wrap').style.display = 'block';
-    }
+            // construir tabla
+            const tbody = document.querySelector('#zones-table tbody');
+            tbody.innerHTML = '';
+            for (let z of zones){
+                const [pMin,pMid,pMax] = z.perc;
+                const pmMin = Math.round(pb + rtr * (pMin/100));
+                const pmMid = Math.round(pb + rtr * (pMid/100));
+                const pmMax = Math.round(pb + rtr * (pMax/100));
 
-    document.getElementById('calc').addEventListener('click', calcAll);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${z.num}</td>
+                    <td>${pMin}%</td>
+                    <td>${pMid}%</td>
+                    <td>${pMax}%</td>
+                    <td>${pmMin}</td>
+                    <td>${pmMid}</td>
+                    <td>${pmMax}</td>
+                `;
+                tbody.appendChild(tr);
+            }
 
-    // Copiar tabla al portapapeles (CSV-like)
-    document.getElementById('copy').addEventListener('click', async () => {
-      const tbody = document.querySelectorAll('#zones-table tbody tr');
-      if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
-      let text = 'Zona\t%Min\t%Med\t%Max\tPMMin\tPMMed\tPMMax\n';
-      tbody.forEach(row=>{
-        const cells = row.querySelectorAll('td');
-        const cols = Array.from(cells).map(c=>c.textContent);
-        text += cols.join('\t') + '\n';
-      });
-      try {
-        await navigator.clipboard.writeText(text);
-        alert('Tabla copiada al portapapeles (formato tabulado).');
-      } catch (e) {
-        alert('No se pudo copiar automáticamente. Aquí está la tabla:\n\n' + text.slice(0,1000));
-      }
-    });
+            document.getElementById('table-wrap').style.display = 'block';
+        }
 
-    // Exportar CSV descargable
-    document.getElementById('csv').addEventListener('click', () => {
-      const tbody = document.querySelectorAll('#zones-table tbody tr');
-      if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
-      let csv = 'Zona,%Min,%Med,%Max,PMMin,PMMed,PMMax\n';
-      tbody.forEach(row=>{
-        const cells = row.querySelectorAll('td');
-        const cols = Array.from(cells).map(c=>c.textContent.replace(/,/g,''));
-        csv += cols.join(',') + '\n';
-      });
-      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `zonas_${Date.now()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
+        document.getElementById('calc').addEventListener('click', calcAll);
 
-    // calcular al cargar con los valores por defecto
-    calcAll();
-  </script>
+        // Copiar tabla al portapapeles (CSV-like)
+        document.getElementById('copy').addEventListener('click', async () => {
+            const tbody = document.querySelectorAll('#zones-table tbody tr');
+            if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
+            let text = 'Zona\t%Min\t%Med\t%Max\tPMMin\tPMMed\tPMMax\n';
+            tbody.forEach(row=>{
+                const cells = row.querySelectorAll('td');
+                const cols = Array.from(cells).map(c=>c.textContent);
+                text += cols.join('\t') + '\n';
+            });
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('Tabla copiada al portapapeles (formato tabulado).');
+            } catch (e) {
+                alert('No se pudo copiar automáticamente. Aquí está la tabla:\n\n' + text.slice(0,1000));
+            }
+        });
+
+        // Exportar CSV descargable
+        document.getElementById('csv').addEventListener('click', () => {
+            const tbody = document.querySelectorAll('#zones-table tbody tr');
+            if (!tbody.length) { alert('Primero calcula la tabla.'); return; }
+            let csv = 'Zona,%Min,%Med,%Max,PMMin,PMMed,PMMax\n';
+            tbody.forEach(row=>{
+                const cells = row.querySelectorAll('td');
+                const cols = Array.from(cells).map(c=>c.textContent.replace(/,/g,''));
+                csv += cols.join(',') + '\n';
+            });
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `zonas_entrenamiento_${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        // calcular al cargar con los valores por defecto
+        calcAll();
+    </script>
 </body>
 </html>
